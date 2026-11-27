@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import gsap from "gsap";
 import ThreeHeroCanvas from "../components/ThreeHeroCanvas";
+import { useTheme } from "../context/ThemeContext";
 import "./LandingPage.css";
 
 const API_URL = "http://localhost:5000";
@@ -122,7 +123,7 @@ const LandingPage = () => {
   });
 
   const [liveJobs, setLiveJobs] = useState([]);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme } = useTheme();
   const [activeBenchmark, setActiveBenchmark] = useState("fullstack");
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -259,19 +260,30 @@ const LandingPage = () => {
           <div className="em-nav-right">
             <button
               className="em-icon-circle-btn"
-              onClick={() => setIsDarkMode(!isDarkMode)}
+              onClick={toggleTheme}
               aria-label="Toggle theme"
+              title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            <div
-              className="em-user-avatar"
-              onClick={() => navigate(userEmail ? "/dashboard" : "/login")}
-              title={userEmail ? `Logged in as ${userEmail}` : "Sign In"}
-            >
-              {userInitial}
-            </div>
+            {userEmail ? (
+              <div
+                className="em-user-avatar"
+                onClick={() => navigate("/dashboard")}
+                title={`Logged in as ${userEmail}`}
+              >
+                {userInitial}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="em-btn-signin"
+                onClick={() => navigate("/login")}
+              >
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </header>

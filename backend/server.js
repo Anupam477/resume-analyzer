@@ -5,6 +5,14 @@ const fs = require("fs");
 const pdfParse = require("pdf-parse");
 const mongoose = require("mongoose");
 require("dotenv").config();
+const {
+  DEFAULT_VERIFIED_JOBS,
+  fetchExternalLiveJobs,
+  deduplicateAndFilterActiveJobs,
+  extractResumeProfile,
+  rankJobsForProfile,
+  filterAndSortLatestJobs,
+} = require("./jobService");
 
 const app = express();
 
@@ -34,20 +42,7 @@ mongoose
 const isMongoConnected = () => mongoose.connection.readyState === 1;
 
 // Default Jobs Seed Data (used for matching & fallback)
-const defaultJobs = [
-  { _id: "1", title: "Frontend Developer", company: "Google", skillsRequired: ["react", "javascript", "html", "css"], applyLink: "https://careers.google.com/" },
-  { _id: "2", title: "Backend Engineer", company: "Amazon", skillsRequired: ["node", "express", "mongodb", "javascript"], applyLink: "https://amazon.jobs/" },
-  { _id: "3", title: "Full Stack Developer", company: "Microsoft", skillsRequired: ["react", "node", "mongodb", "javascript", "git"], applyLink: "https://careers.microsoft.com/" },
-  { _id: "4", title: "Data Scientist", company: "Meta", skillsRequired: ["python", "sql", "git"], applyLink: "https://metacareers.com/" },
-  { _id: "5", title: "Software Engineer C++", company: "Tesla", skillsRequired: ["c++", "c", "git"], applyLink: "https://www.tesla.com/careers" },
-  { _id: "6", title: "Java Backend Developer", company: "Oracle", skillsRequired: ["java", "sql", "git", "mysql"], applyLink: "https://careers.oracle.com/" },
-  { _id: "7", title: "React Developer", company: "Adobe", skillsRequired: ["html", "css", "javascript", "react"], applyLink: "https://careers.adobe.com/" },
-  { _id: "8", title: "Database Administrator", company: "IBM", skillsRequired: ["sql", "mysql", "mongodb"], applyLink: "https://www.ibm.com/careers" },
-  { _id: "9", title: "Python Developer", company: "Spotify", skillsRequired: ["python", "sql", "git"], applyLink: "https://lifeatspotify.com/" },
-  { _id: "10", title: "Software Engineer", company: "Netflix", skillsRequired: ["react", "javascript", "node", "html", "css", "git"], applyLink: "https://jobs.netflix.com/" }
-];
-
-let inMemoryJobs = [...defaultJobs];
+let inMemoryJobs = [...DEFAULT_VERIFIED_JOBS];
 let inMemoryResumes = [];
 
 const resumeSchema = new mongoose.Schema(
@@ -56,6 +51,7 @@ const resumeSchema = new mongoose.Schema(
     userEmail: String,
     userName: String,
     skills: [String],
+    profile: Object,
     score: Number,
     scoreBreakdown: Object,
     qualityMetrics: Object,
@@ -76,8 +72,18 @@ const jobSchema = new mongoose.Schema(
   {
     title: String,
     company: String,
+    companyLogo: String,
+    location: String,
+    salary: String,
+    salaryMin: Number,
+    jobType: String,
+    experienceLevel: String,
     skillsRequired: [String],
+    postedAt: Date,
     applyLink: String,
+    description: String,
+    source: String,
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
@@ -347,13 +353,17 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
-    const { userEmail, userName, targetRole, targetJobDescription } = req.body;
+    const userEmail = String(req.body.userEmail || req.body.email || "guest@resumecraft.ai").trim().toLowerCase();
+    const userName = req.body.userName || req.body.name || "Engineer";
+    const targetRole = req.body.targetRole || "Full-Stack Engineer";
+    const targetJobDescription = req.body.targetJobDescription || req.body.jobDescription || "";
 
     const dataBuffer = fs.readFileSync(req.file.path);
     const pdfData = await pdfParse(dataBuffer);
 
     const text = pdfData.text || "";
-    const skills = extractSkills(text);
+    const profile = extractResumeProfile(text, targetRole);
+    const skills = profile.skills.length > 0 ? profile.skills : extractSkills(text);
     const breakdown = calculateScoreBreakdown(skills, text);
     const score = breakdown.overall;
     const skillGaps = calculateSkillGaps(skills);
@@ -372,36 +382,28 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
         : score;
     }
 
-    // Fetch available jobs for matching
-    let availableJobs = inMemoryJobs;
-    if (isMongoConnected()) {
-      try {
-        const dbJobs = await Job.find().maxTimeMS(2000);
-        if (dbJobs && dbJobs.length > 0) availableJobs = dbJobs;
-      } catch (e) {
-        console.log("Falling back to standard jobs list:", e.message);
-      }
-    }
-
-    const jobs = matchJobs(skills, availableJobs);
+    // Fetch merged live + DB jobs for intelligent ranking
+    const availableJobs = await getMergedAvailableJobs(false);
+    const jobs = rankJobsForProfile({ ...profile, skills }, availableJobs, targetRole);
     const suggestions = generateSuggestions(skills);
     const aiAnalysis = generateAIAnalysis(skills, score);
 
     const resumeRecord = {
       _id: Date.now().toString(),
       filename: req.file.originalname,
-      userEmail: userEmail || "anonymous",
-      userName: userName || "User",
+      userEmail,
+      userName,
       skills,
+      profile,
       score,
       scoreBreakdown: breakdown,
       skillGaps,
       bulletRewrites,
-      targetRole: targetRole || "Full-Stack Engineer",
+      targetRole,
       targetMatch,
       targetKeywordsMatched,
       targetKeywordsMissing,
-      jobs,
+      jobs: jobs.slice(0, 20),
       suggestions,
       aiAnalysis,
       createdAt: new Date(),
@@ -428,6 +430,7 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
     // Send rich response to frontend
     res.json({
       skills,
+      profile,
       score,
       scoreBreakdown: breakdown,
       skillGaps,
@@ -452,16 +455,209 @@ app.post("/upload", upload.single("resume"), async (req, res) => {
   }
 });
 
-// Jobs Endpoints
+// Helper to merge DB jobs, in-memory verified jobs, and cached external live jobs
+async function getMergedAvailableJobs(forceRefresh = false) {
+  let baseJobs = [...inMemoryJobs];
+  if (isMongoConnected()) {
+    try {
+      const dbJobs = await Job.find().sort({ createdAt: -1 }).maxTimeMS(2000);
+      if (dbJobs && dbJobs.length > 0) {
+        baseJobs = [...dbJobs.map((j) => j.toObject()), ...baseJobs];
+      }
+    } catch (e) {
+      console.log("DB jobs lookup skipped:", e.message);
+    }
+  }
+
+  let externalJobs = [];
+  try {
+    const ext = await fetchExternalLiveJobs(forceRefresh);
+    externalJobs = ext.jobs || [];
+  } catch (e) {
+    console.log("External live jobs skipped:", e.message);
+  }
+
+  return deduplicateAndFilterActiveJobs([...baseJobs, ...externalJobs]);
+}
+
+// Helper to get latest resume strictly scoped to a specific user email
+async function getLatestResumeForUser(email) {
+  if (!email) return null;
+  const cleanEmail = String(email).trim().toLowerCase();
+
+  if (isMongoConnected()) {
+    try {
+      const doc = await Resume.findOne({ userEmail: cleanEmail })
+        .sort({ createdAt: -1 })
+        .maxTimeMS(2000);
+      if (doc) return doc.toObject();
+    } catch (e) {
+      // fallback to memory
+    }
+  }
+
+  return (
+    inMemoryResumes.find(
+      (r) => String(r.userEmail || "").trim().toLowerCase() === cleanEmail
+    ) || null
+  );
+}
+
+// ============================================================================
+// NEW LIVE JOBS & PERSONALIZED RECOMMENDATION APIs
+// ============================================================================
+
+// 1. Global Live Jobs (Latest + Preferences + Pagination)
+app.get("/api/jobs/latest", async (req, res) => {
+  try {
+    const allJobs = await getMergedAvailableJobs(false);
+    const result = filterAndSortLatestJobs(allJobs, req.query);
+    res.json({
+      ...result,
+      sources: Array.from(new Set(allJobs.map((j) => j.source))),
+    });
+  } catch (error) {
+    console.log("Latest jobs error:", error.message);
+    res.status(500).json({ error: "Failed to fetch latest jobs", jobs: [] });
+  }
+});
+
+// 2. Search & Filter Live Jobs
+app.get("/api/jobs/search", async (req, res) => {
+  try {
+    const allJobs = await getMergedAvailableJobs(false);
+    const result = filterAndSortLatestJobs(allJobs, req.query);
+    res.json(result);
+  } catch (error) {
+    console.log("Search jobs error:", error.message);
+    res.status(500).json({ error: "Search failed", jobs: [] });
+  }
+});
+
+// 3. Resume-Based Personalized Recommendations (Strictly User-Scoped)
+app.get("/api/jobs/recommended", async (req, res) => {
+  try {
+    const email = req.query.email;
+    if (!email) {
+      return res.json({
+        hasResume: false,
+        jobs: [],
+        message: "Upload your resume to discover jobs that match your skills and experience.",
+      });
+    }
+
+    const latestResume = await getLatestResumeForUser(email);
+    if (!latestResume) {
+      return res.json({
+        hasResume: false,
+        jobs: [],
+        message: "Upload your resume to discover jobs that match your skills and experience.",
+      });
+    }
+
+    const availableJobs = await getMergedAvailableJobs(false);
+    const profile = latestResume.profile || {
+      skills: latestResume.skills || [],
+      experienceLevel: "Entry-Level",
+      education: [],
+      hasProjects: true,
+      inferredRoles: [latestResume.targetRole || "Software Engineer"],
+    };
+
+    const rankedJobs = rankJobsForProfile(
+      profile,
+      availableJobs,
+      latestResume.targetRole
+    );
+
+    res.json({
+      hasResume: true,
+      resumeSummary: {
+        filename: latestResume.filename,
+        score: latestResume.score,
+        skills: latestResume.skills || [],
+        experienceLevel: profile.experienceLevel || "Entry-Level",
+        education: profile.education || [],
+        targetRole: latestResume.targetRole,
+        updatedAt: latestResume.createdAt,
+      },
+      jobs: rankedJobs,
+      total: rankedJobs.length,
+    });
+  } catch (error) {
+    console.log("Recommended jobs error:", error.message);
+    res.status(500).json({ error: "Failed to compute personalized recommendations" });
+  }
+});
+
+// 4. Refresh Recommendations (Clears cache & re-ranks against latest resume)
+app.post("/api/jobs/refresh-recommendations", async (req, res) => {
+  try {
+    const email = req.body.email || req.query.email;
+    const availableJobs = await getMergedAvailableJobs(true);
+
+    if (!email) {
+      return res.json({ hasResume: false, jobs: [], refreshed: true });
+    }
+
+    const latestResume = await getLatestResumeForUser(email);
+    if (!latestResume) {
+      return res.json({ hasResume: false, jobs: [], refreshed: true });
+    }
+
+    const profile = latestResume.profile || {
+      skills: latestResume.skills || [],
+      experienceLevel: "Entry-Level",
+      education: [],
+      hasProjects: true,
+      inferredRoles: [latestResume.targetRole || "Software Engineer"],
+    };
+
+    const rankedJobs = rankJobsForProfile(
+      profile,
+      availableJobs,
+      latestResume.targetRole
+    );
+
+    res.json({
+      hasResume: true,
+      refreshed: true,
+      resumeSummary: {
+        filename: latestResume.filename,
+        score: latestResume.score,
+        skills: latestResume.skills || [],
+        experienceLevel: profile.experienceLevel || "Entry-Level",
+        targetRole: latestResume.targetRole,
+        updatedAt: latestResume.createdAt,
+      },
+      jobs: rankedJobs,
+      total: rankedJobs.length,
+    });
+  } catch (error) {
+    console.log("Refresh recommendations error:", error.message);
+    res.status(500).json({ error: "Failed to refresh recommendations" });
+  }
+});
+
+// 5. Single Job Detail by ID
+app.get("/api/jobs/:id", async (req, res) => {
+  try {
+    const allJobs = await getMergedAvailableJobs(false);
+    const found = allJobs.find((j) => String(j._id) === String(req.params.id));
+    if (!found) {
+      return res.status(404).json({ error: "Job not found" });
+    }
+    res.json(found);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch job details" });
+  }
+});
+
+// Legacy Jobs Endpoints (Preserved for compatibility)
 app.get("/jobs", async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const jobs = await Job.find().sort({ createdAt: -1 }).maxTimeMS(2000);
-      if (jobs && jobs.length > 0) {
-        return res.json(jobs);
-      }
-    }
-    res.json(inMemoryJobs);
+    const merged = await getMergedAvailableJobs(false);
+    res.json(merged);
   } catch (error) {
     console.log("Fetch jobs error:", error.message);
     res.json(inMemoryJobs);

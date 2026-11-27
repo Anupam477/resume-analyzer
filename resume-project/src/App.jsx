@@ -9,6 +9,7 @@ import Navbar from "./components/Navbar";
 import LandingPage from "./pages/LandingPage";
 import AdminPage from "./pages/AdminPage";
 import AmbientBackground from "./components/AmbientBackground";
+import { ThemeProvider } from "./context/ThemeContext";
 
 function Layout() {
   const location = useLocation();
@@ -33,9 +34,11 @@ function Layout() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Layout />
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Layout />
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

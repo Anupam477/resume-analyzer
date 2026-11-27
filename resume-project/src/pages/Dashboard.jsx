@@ -259,8 +259,8 @@ function Dashboard() {
                       score >= 80
                         ? "dash-score-high"
                         : score >= 60
-                        ? "dash-score-med"
-                        : "dash-score-low";
+                          ? "dash-score-med"
+                          : "dash-score-low";
 
                     return (
                       <div

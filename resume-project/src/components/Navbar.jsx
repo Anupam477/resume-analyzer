@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Sun, Moon, LogOut } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 import "./Navbar.css";
 
 function Navbar() {
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const userEmail = localStorage.getItem("userEmail");
   const userName = localStorage.getItem("userName") || (userEmail ? userEmail.split("@")[0] : "User");
@@ -66,8 +67,9 @@ function Navbar() {
       <div className="em-nav-controls">
         <button
           className="em-nav-circle-btn"
-          onClick={() => setIsDarkMode(!isDarkMode)}
+          onClick={toggleTheme}
           aria-label="Toggle theme"
+          title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
         >
           {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>

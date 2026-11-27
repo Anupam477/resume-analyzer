@@ -149,3 +149,479 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 255, 135, 0.5);
 }
+
+
+/* ==========================================================================
+   GLOBAL LIGHT MODE THEME (html[data-theme="light"])
+   Crisp Light Blue & White AI SaaS Palette (Stripe / Vercel Light Blue)
+   ========================================================================== */
+html[data-theme="light"] {
+  --bg-black: #eff6ff;
+  --bg-dark: #e0f2fe;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fbff;
+  --border-emerald: rgba(37, 99, 235, 0.22);
+  --border-glass: rgba(30, 64, 175, 0.1);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --text-emerald: #2563eb;
+  --bg-main: #eff6ff;
+  --text-primary: #0f172a;
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(37, 99, 235, 0.14);
+  --glass-shadow: 0 12px 32px rgba(30, 64, 175, 0.08);
+  color-scheme: light;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #eff6ff !important;
+  color: #0f172a !important;
+}
+
+/* Page Containers — Soft Light Blue & White Gradient */
+html[data-theme="light"] .em-page,
+html[data-theme="light"] .home-container,
+html[data-theme="light"] .jobs-page-container,
+html[data-theme="light"] .dashboard-container,
+html[data-theme="light"] .analysis-container,
+html[data-theme="light"] .login-container,
+html[data-theme="light"] .login-page-wrapper,
+html[data-theme="light"] .admin-container {
+  background-color: #eff6ff !important;
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.12) 0%, transparent 48%),
+    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.1) 0%, transparent 50%) !important;
+  color: #0f172a !important;
+}
+
+/* Navbar & Pill Docks */
+html[data-theme="light"] .em-nav,
+html[data-theme="light"] .em-global-navbar {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-bottom: 1px solid rgba(37, 99, 235, 0.12) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="light"] .em-logo-icon,
+html[data-theme="light"] .em-nav-logo-icon {
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+}
+
+html[data-theme="light"] .em-logo-text,
+html[data-theme="light"] .em-nav-logo-text {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .em-pill-dock,
+html[data-theme="light"] .em-center-dock {
+  background: #e0f2fe !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+}
+
+html[data-theme="light"] .em-dock-item,
+html[data-theme="light"] .em-nav-item {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .em-dock-item:hover,
+html[data-theme="light"] .em-nav-item:hover {
+  color: #1d4ed8 !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+
+html[data-theme="light"] .em-dock-item.active,
+html[data-theme="light"] .em-nav-item.active {
+  background: #ffffff !important;
+  color: #2563eb !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.14) !important;
+}
+
+html[data-theme="light"] .em-icon-circle-btn,
+html[data-theme="light"] .em-nav-circle-btn,
+html[data-theme="light"] .em-btn-signout {
+  background: #ffffff !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  color: #1e3a8a !important;
+}
+
+html[data-theme="light"] .em-user-avatar,
+html[data-theme="light"] .em-user-avatar-circle {
+  background: #dbeafe !important;
+  border: 1.5px solid #2563eb !important;
+  color: #1d4ed8 !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.18) !important;
+}
+
+/* Landing Hero Specific Fixes */
+html[data-theme="light"] .em-sub-pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(37, 99, 235, 0.22) !important;
+  color: #1e40af !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08) !important;
+}
+
+html[data-theme="light"] .em-opportunity-word {
+  color: #2563eb !important;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="light"] .em-brush-underline {
+  color: #38bdf8 !important;
+}
+
+html[data-theme="light"] .em-btn-analyze,
+html[data-theme="light"] .em-btn-signin,
+html[data-theme="light"] .wizard-btn-primary,
+html[data-theme="light"] .job-btn-primary,
+html[data-theme="light"] .dropzone-browse-btn,
+html[data-theme="light"] .auth-modal-submit,
+html[data-theme="light"] .login-submit-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.3) !important;
+}
+
+html[data-theme="light"] .em-btn-analyze:hover,
+html[data-theme="light"] .wizard-btn-primary:hover:not(.disabled),
+html[data-theme="light"] .job-btn-primary:hover {
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45) !important;
+}
+
+html[data-theme="light"] .em-handwritten-callout {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .em-curved-arrow {
+  color: #2563eb !important;
+}
+
+html[data-theme="light"] .em-card-ring-outer {
+  border-color: rgba(37, 99, 235, 0.25) !important;
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.18) !important;
+}
+
+html[data-theme="light"] .em-card-ring-inner {
+  border-color: rgba(14, 165, 233, 0.3) !important;
+}
+
+html[data-theme="light"] .em-card-glow-halo {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 70%) !important;
+}
+
+html[data-theme="light"] .em-floating-briefcase {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(37, 99, 235, 0.3) !important;
+  color: #2563eb !important;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18) !important;
+}
+
+/* Tablet Card Internals (Fixes all white-on-white text!) */
+html[data-theme="light"] .em-tablet-card {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(37, 99, 235, 0.22) !important;
+  box-shadow: 0 24px 60px -15px rgba(30, 64, 175, 0.16) !important;
+}
+
+html[data-theme="light"] .em-tablet-logo,
+html[data-theme="light"] .em-ring-val,
+html[data-theme="light"] .em-jobs-title,
+html[data-theme="light"] .em-job-role-name {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .em-ring-bg {
+  stroke: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .em-ring-fill {
+  stroke: #2563eb !important;
+}
+
+html[data-theme="light"] .em-ring-label,
+html[data-theme="light"] .em-company-name,
+html[data-theme="light"] .em-view-all-link {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .em-excellent-pill,
+html[data-theme="light"] .em-pct-badge {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] .em-gold-tier-badge {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] .em-check-item {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .em-check-item.active {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1e3a8a !important;
+}
+
+html[data-theme="light"] .em-check-item.warning {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
+
+html[data-theme="light"] .em-check-icon {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .em-match-row {
+  background: #f8fbff !important;
+  border-color: #e0f2fe !important;
+}
+
+html[data-theme="light"] .em-match-row:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+
+html[data-theme="light"] .em-tablet-jobs-section {
+  border-top-color: #e2e8f0 !important;
+}
+
+/* Primary Cards & Surfaces Across All Pages */
+html[data-theme="light"] .home-wizard-card,
+html[data-theme="light"] .auth-modal-card,
+html[data-theme="light"] .job-posting-card,
+html[data-theme="light"] .results-metric-card,
+html[data-theme="light"] .results-sub-panel,
+html[data-theme="light"] .resume-profile-strip,
+html[data-theme="light"] .jobs-empty-resume-card,
+html[data-theme="light"] .telemetry-panel-card,
+html[data-theme="light"] .em-feature-card,
+html[data-theme="light"] .em-bento-card,
+html[data-theme="light"] .em-pipe-card,
+html[data-theme="light"] .em-pipeline-box,
+html[data-theme="light"] .em-saas-job-card,
+html[data-theme="light"] .em-price-box,
+html[data-theme="light"] .em-faq-item,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .section,
+html[data-theme="light"] .login-card,
+html[data-theme="light"] .login-grid,
+html[data-theme="light"] .jobs-state-box {
+  background: #ffffff !important;
+  border-color: rgba(37, 99, 235, 0.14) !important;
+  box-shadow: 0 12px 32px -12px rgba(30, 64, 175, 0.1) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .login-info-panel {
+  background: #f0f7ff !important;
+  border-right: 1px solid rgba(37, 99, 235, 0.12) !important;
+}
+
+html[data-theme="light"] .login-badge-pill {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] .login-feature-pill,
+html[data-theme="light"] .login-input {
+  background: #ffffff !important;
+  border-color: rgba(37, 99, 235, 0.18) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .login-input:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+html[data-theme="light"] .login-info-desc,
+html[data-theme="light"] .login-form-subtitle,
+html[data-theme="light"] .login-label,
+html[data-theme="light"] .login-demo-link.secondary {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .login-demo-link.primary {
+  color: #2563eb !important;
+}
+
+html[data-theme="light"] .login-demo-bar {
+  border-top-color: rgba(37, 99, 235, 0.12) !important;
+}
+
+/* Inner Sub-Cards, Inputs & Controls */
+html[data-theme="light"] .dropzone-box,
+html[data-theme="light"] .telemetry-target-box,
+html[data-theme="light"] .telemetry-terminal-box,
+html[data-theme="light"] .active-role-tags-bar,
+html[data-theme="light"] .sample-preset-card,
+html[data-theme="light"] .role-pill,
+html[data-theme="light"] .jd-textarea,
+html[data-theme="light"] .auth-modal-input,
+html[data-theme="light"] .jobs-search-bar,
+html[data-theme="light"] .filter-select-wrap,
+html[data-theme="light"] .jobs-mode-switcher,
+html[data-theme="light"] .rewrite-card,
+html[data-theme="light"] .em-bench-switcher {
+  background: #f0f7ff !important;
+  border-color: rgba(37, 99, 235, 0.16) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .role-pill.selected,
+html[data-theme="light"] .mode-tab-btn.active,
+html[data-theme="light"] .em-bench-pill.active {
+  background: #dbeafe !important;
+  border-color: #2563eb !important;
+  color: #1e40af !important;
+}
+
+html[data-theme="light"] .jobs-search-input,
+html[data-theme="light"] .filter-select,
+html[data-theme="light"] .jd-textarea,
+html[data-theme="light"] .auth-modal-input {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .filter-select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Headings & Text Contrast */
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .wizard-main-heading,
+html[data-theme="light"] .jobs-main-title,
+html[data-theme="light"] .job-card-title,
+html[data-theme="light"] .job-company-name,
+html[data-theme="light"] .step-title,
+html[data-theme="light"] .dropzone-title,
+html[data-theme="light"] .file-preview-name,
+html[data-theme="light"] .preset-title,
+html[data-theme="light"] .target-num,
+html[data-theme="light"] .telemetry-heading,
+html[data-theme="light"] .auth-modal-title,
+html[data-theme="light"] .em-hero-title,
+html[data-theme="light"] .em-section-heading,
+html[data-theme="light"] .em-feat-title,
+html[data-theme="light"] .em-price-num,
+html[data-theme="light"] .em-faq-question,
+html[data-theme="light"] .em-proof-text strong {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-slate-400,
+html[data-theme="light"] .wizard-sub-text,
+html[data-theme="light"] .jobs-main-subtitle,
+html[data-theme="light"] .job-meta-item,
+html[data-theme="light"] .job-rec-reason,
+html[data-theme="light"] .telemetry-check-item,
+html[data-theme="light"] .dropzone-subtitle,
+html[data-theme="light"] .auth-modal-subtitle,
+html[data-theme="light"] .auth-modal-label,
+html[data-theme="light"] .em-hero-subtext,
+html[data-theme="light"] .em-section-subheading,
+html[data-theme="light"] .em-feat-desc,
+html[data-theme="light"] .em-pipeline-box p,
+html[data-theme="light"] .em-faq-answer,
+html[data-theme="light"] .em-feature-list li,
+html[data-theme="light"] .mode-tab-btn:not(.active),
+html[data-theme="light"] .em-bench-pill:not(.active) {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .text-\[\#00ff87\],
+html[data-theme="light"] .metric-card-val.text-\[\#00ff87\],
+html[data-theme="light"] .em-tag-label {
+  color: #2563eb !important;
+}
+
+html[data-theme="light"] .em-feat-icon-box,
+html[data-theme="light"] .dropzone-hologram-icon,
+html[data-theme="light"] .job-company-monogram {
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] .job-skill-chip,
+html[data-theme="light"] .em-tech-chip {
+  background: #e0f2fe !important;
+  border-color: #bae6fd !important;
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] .job-skill-chip.matched,
+html[data-theme="light"] .match-tier-badge.excellent,
+html[data-theme="light"] .match-tier-badge.strong {
+  background: #dbeafe !important;
+  border-color: #60a5fa !important;
+  color: #1e40af !important;
+}
+
+html[data-theme="light"] .job-skill-chip.missing,
+html[data-theme="light"] .exp-level-pill.fresher,
+html[data-theme="light"] .gold-tier-badge {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+}
+
+/* Secondary & Apply Buttons */
+html[data-theme="light"] .wizard-btn-secondary,
+html[data-theme="light"] .job-btn-outline,
+html[data-theme="light"] .em-btn-demo,
+html[data-theme="light"] .quick-filter-chip:not(.active),
+html[data-theme="light"] .file-change-btn,
+html[data-theme="light"] .em-audit-role-btn {
+  background: #ffffff !important;
+  border-color: rgba(37, 99, 235, 0.22) !important;
+  color: #1e3a8a !important;
+}
+
+html[data-theme="light"] .job-apply-btn {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] .job-apply-btn:hover {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .em-footer {
+  background: #ffffff !important;
+  border-top: 1px solid rgba(37, 99, 235, 0.12) !important;
+  color: #475569 !important;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #eff6ff;
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.25);
+}
